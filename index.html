@@ -4,90 +4,404 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>试穿效果图</title>
+<meta name="theme-color" content="#23406e">
+<title>我的AI穿搭</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#121314);--card:light-dark(#fff,#1c1e21);--ink:light-dark(#161616,#ecebe8);--mute:light-dark(#5f5d59,#a3a19c);--line:light-dark(#e2ded6,#2c2e32);--denim:#23406e;--camel:light-dark(#9a5f22,#e0a86c);--soft:light-dark(#ebe6dc,#24262a)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
-header{background:var(--denim);color:#fff;padding:20px 16px}
-header h1{margin:0;font-size:32px;line-height:1.1}
-header p{margin:4px 0 0;color:#c9d4e8;font-size:15px}
-main{max-width:760px;margin:0 auto;padding:16px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--denim);color:#fff;padding:18px 16px 0}
+header h1{margin:0;font-size:30px;line-height:1.1;font-weight:800}
+header p{margin:4px 0 12px;color:#c9d4e8;font-size:14px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#c9d4e8;text-decoration:none;padding:11px 14px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
+section[hidden]{display:none}
+h2{font-size:21px;margin:2px 0 10px;line-height:1.25}
+h3{font-size:16px;margin:0 0 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-h2{font-size:18px;margin:0 0 8px}
-label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
-input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
-textarea{min-height:110px}
-input[type=file]{background:var(--soft);padding:8px}
-button{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:10px;border:0;background:var(--camel);color:#fff;width:100%;margin-top:14px;font-size:18px}
-button:disabled{opacity:.5}
 .mute{color:var(--mute);font-size:14px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input[type=file]{padding:8px;background:var(--soft)}
+:focus-visible{outline:3px solid var(--camel);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:var(--denim);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.small{min-height:36px;padding:6px 12px;font-size:14px}
+button.warm{background:var(--camel)}
+button.danger{background:transparent;color:#c0392b;border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+.go{width:100%;margin-top:14px;font-size:17px;min-height:50px;background:var(--camel)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--soft);color:var(--ink);font-weight:600;border:1px solid transparent;padding:7px 14px;border-radius:999px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--camel);color:#fff}
+.chip.add{background:transparent;border:1px dashed var(--mute)}
+.status{font-size:14px;margin-top:8px;color:var(--mute);min-height:1em}
 .err{color:#c0392b}
-.pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.pics img{height:110px;border-radius:8px;object-fit:cover}
-.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.result figure{margin:0}.result img{width:100%;border-radius:12px;display:block}
-.result figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.item.sel{border-color:var(--camel)}
+.item.sel::after{content:"✓";position:absolute;top:6px;right:6px;background:var(--camel);color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.item img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--soft);display:block;cursor:pointer}
+.item div{padding:6px 8px;font-size:13px;line-height:1.35}
+.item b{display:block;font-size:14px}
+.item button{margin:0 8px 8px;align-self:flex-start}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ph{position:relative;width:96px}
+.ph img{width:96px;height:128px;object-fit:cover;border-radius:10px;display:block;border:3px solid transparent}
+.ph.main img{border-color:var(--camel)}
+.ph span{position:absolute;left:4px;top:4px;background:var(--camel);color:#fff;font-size:12px;border-radius:6px;padding:0 5px}
+.ph div{display:flex;gap:4px;margin-top:4px}
+.ph button{flex:1;min-height:32px;padding:2px;font-size:12px}
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}
+.piece{background:var(--soft);border-radius:10px;overflow:hidden;font-size:13px}
+.piece img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.piece .ph2{aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:6px;color:var(--camel);font-weight:700;border:2px dashed var(--camel);border-radius:10px}
+.piece p{margin:0;padding:5px 7px;line-height:1.3}
+.tag{display:inline-block;font-size:12px;background:var(--camel);color:#fff;border-radius:6px;padding:0 6px;margin-left:4px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.shots img{width:100%;border-radius:10px;display:block}
+.sw{display:inline-flex;align-items:center;gap:6px;margin:0 10px 6px 0;font-size:14px}
+.sw i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:inline-block}
+ul{padding-left:20px;margin:6px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.kv>div{background:var(--soft);border-radius:12px;padding:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;align-items:center;justify-content:center;z-index:5}
+.bar[hidden]{display:none}
+.look{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.look .hero{width:100%;max-height:520px;object-fit:contain;background:var(--soft);border-radius:10px;display:block}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+dialog{border:0;border-radius:16px;padding:18px;background:var(--card);color:var(--ink);width:min(92vw,440px)}
+dialog::backdrop{background:#0008}
+.big{position:fixed;inset:0;background:#000d;display:grid;place-items:center;z-index:20;padding:10px}
+.big img{max-width:100%;max-height:100%;border-radius:8px}
+@media(prefers-reduced-motion:no-preference){.spin::after{content:"";display:inline-block;width:12px;height:12px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-1px}@keyframes r{to{transform:rotate(1turn)}}}
 </style>
 </head>
 <body>
-<header><h1>试穿效果图</h1><p>用你的照片，看看这套穿在你身上的样子。</p></header>
+<header>
+<h1>我的AI穿搭</h1>
+<p>建档案、拍衣橱、出搭配、看上身效果。</p>
+<nav>
+<a id="t-people" href="#people">人物档案</a>
+<a id="t-advise" href="#advise">穿搭建议</a>
+<a id="t-closet" href="#closet">衣橱</a>
+<a id="t-looks" href="#looks">效果图</a>
+<a id="t-settings" href="#settings">设置</a>
+</nav>
+</header>
 <main>
+<div id="sysnote" class="note" hidden></div>
+
+<!-- 1. people -->
+<section id="v-people">
 <div class="card">
-<h2>1. 你的照片</h2>
-<p class="mute">最好是正面全身、光线均匀、背景简单的照片。会保存在这台手机的浏览器里，下次不用再选。</p>
-<label for="who">称呼</label><input id="who" placeholder="我">
-<input id="photo" type="file" accept="image/*">
-<div class="pics" id="photoPrev"></div>
+<div class="chips" id="pplBar"></div>
+<label for="pname">称呼</label>
+<input id="pname" placeholder="比如：我、老爸、男朋友">
+<label>照片 <span class="mute">（正面全身、侧面全身、脸部近照；也可以选一段转一圈的视频。带★的是主照片，用来生成效果图）</span></label>
+<div class="photos" id="photos"></div>
+<input id="photoFiles" type="file" accept="image/*,video/*" multiple>
+<div class="row">
+<div><label for="h">身高 (cm)</label><input id="h" type="number" inputmode="numeric"></div>
+<div><label for="w">体重 (kg)</label><input id="w" type="number" inputmode="numeric"></div>
+<div><label for="age">年龄</label><input id="age" type="number" inputmode="numeric"></div>
+<div><label for="budget">单件预算</label><select id="budget"><option>不限</option><option>200元以内</option><option>200–500元</option><option>500–1500元</option><option>1500元以上</option></select></div>
+</div>
+<label for="job">职业/日常场景</label><input id="job" placeholder="比如：互联网公司，平时通勤，周末爬山">
+<label for="pref">喜欢或讨厌的</label><input id="pref" placeholder="比如：不穿紧身，喜欢简单">
+<div class="acts"><button class="ghost" id="saveInfo">保存资料</button><button class="warm" id="analyzeBtn">AI 分析外形</button></div>
+<div class="status" id="pStatus"></div>
+</div>
+<div id="analysisView"></div>
+<div id="personLooks"></div>
+</section>
+
+<!-- 4. advise -->
+<section id="v-advise" hidden>
+<div class="card">
+<h2>穿搭建议</h2>
+<label style="margin-top:0">给谁搭配</label><div class="chips ppl"></div>
+<div id="focusBox" hidden><label>必须用上的单品</label><div class="chips" id="focusChips"></div></div>
+<label>场合</label><div class="chips" id="occ"></div>
+<div class="row">
+<div><label for="temp">气温 (°C)</label><input id="temp" type="number" inputmode="numeric" value="12"></div>
+<div><label for="wx">天气</label><select id="wx"><option>晴</option><option>多云/阴</option><option>小雨</option><option>大雨</option><option>雪</option><option>大风</option></select></div>
+<div><label for="mode">搭配范围</label><select id="mode"><option value="mine">只用衣橱里的</option><option value="mix">衣橱为主，可建议新买</option><option value="any">不限，给我灵感</option></select></div>
+</div>
+<label for="want">想要的感觉（可不填）</label><input id="want" placeholder="比如：显高、干净利落、不想太正式">
+<button class="go" id="adviseBtn">生成穿搭建议</button>
+<div class="status" id="aStatus"></div>
+</div>
+<div id="results"></div>
+</section>
+
+<!-- 3. closet -->
+<section id="v-closet" hidden>
+<div class="card">
+<label style="margin-top:0">谁的衣橱</label><div class="chips ppl"></div>
+<h2 style="margin-top:12px">收藏衣服</h2>
+<p class="mute">每件衣服单独拍一张，平铺或挂起来，光线亮一点更准，可以一次选多张。点衣服图片可以选中，选好后用它们去搭配或直接出效果图。</p>
+<input id="clothFiles" type="file" accept="image/*" multiple>
+<button id="addBtn" style="margin-top:10px">识别并加入衣橱</button>
+<div class="status" id="cStatus"></div>
+</div>
+<div class="chips" id="cats" style="margin-bottom:10px"></div>
+<div class="grid" id="closetGrid"></div>
+<div class="empty" id="closetEmpty">衣橱还是空的。先拍几件常穿的：两三件上衣、一两条裤子、一件外套、一双鞋。</div>
+</section>
+
+<!-- 2. looks -->
+<section id="v-looks" hidden>
+<h2>效果图和收藏的搭配</h2>
+<div class="chips" id="lookFilter" style="margin-bottom:12px"></div>
+<div id="lookList"></div>
+<div class="empty" id="looksEmpty">还没有。去“穿搭建议”生成搭配，点“生成效果图”或“收藏”。</div>
+</section>
+
+<section id="v-settings" hidden>
+<div class="card">
+<h2>访问密码</h2>
+<input id="code" type="password" autocomplete="current-password" placeholder="部署时设置的访问密码">
+<button class="small" id="saveCode" style="margin-top:8px">保存</button> <span class="mute" id="codeS"></span>
 </div>
 <div class="card">
-<h2>2. 要试的搭配</h2>
-<p class="mute" id="fromApp"></p>
-<textarea id="outfit" placeholder="比如：藏青色牛津纺衬衫，卡其色直筒休闲裤，白色低帮皮鞋，衬衫塞进裤子"></textarea>
-<label for="refs">衣服照片（可选，最多4张，会尽量还原你自己的衣服）</label>
-<input id="refs" type="file" accept="image/*" multiple>
-<div class="pics" id="refPrev"></div>
+<h2>数据备份</h2>
+<p class="mute">所有照片、衣橱和效果图只存在这台手机的浏览器里，不上传保存。换手机或清理浏览器前，先导出备份。</p>
+<div class="acts"><button class="ghost" id="exportBtn">导出备份</button><label class="ghost" style="margin:0"><input id="importFile" type="file" accept="application/json,.json" style="max-width:240px"></label></div>
+<div class="status" id="bStatus"></div>
 </div>
-<div class="card">
-<label for="code" style="margin-top:0">访问密码</label><input id="code" type="password" autocomplete="current-password">
-<button id="go">生成效果图</button>
-<p class="mute" id="st"></p>
-</div>
-<div class="result" id="out"></div>
-<p class="mute">长按图片可以保存。生成的效果图是AI画的，版型细节仅供参考。</p>
+</section>
 </main>
+
+<div class="bar" id="selBar" hidden>
+<span id="selN"></span>
+<button class="small warm" id="selAdvise">用这些去搭配</button>
+<button class="small" id="selTry">直接出效果图</button>
+<button class="small ghost" id="selClear">取消</button>
+</div>
+
+<dialog id="dlg">
+<h3>编辑衣服</h3>
+<label for="e-name">名称</label><input id="e-name">
+<div class="row">
+<div><label for="e-cat">类别</label><select id="e-cat"></select></div>
+<div><label for="e-color">颜色</label><input id="e-color"></div>
+</div>
+<label for="e-who">属于</label><select id="e-who"></select>
+<label for="e-notes">备注</label><input id="e-notes" placeholder="比如：偏小，只适合薄内搭">
+<div class="acts"><button id="e-save">保存</button><button class="ghost" id="e-cancel">取消</button><button class="danger" id="e-del" style="margin-left:auto">删除</button></div>
+</dialog>
+
 <script>
 {
-const $=s=>document.querySelector(s);
-const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
-const q=new URLSearchParams(location.search);
-const who=q.get('p')||ls.get('who')||'我';
-$('#who').value=who;
-if(q.get('o')){$('#outfit').value=q.get('o');$('#fromApp').textContent='已从穿搭应用带入：'+(q.get('t')||'推荐搭配')+'。可以再改。'}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hex=s=>/^#[0-9a-f]{6}$/i.test(s||'')?s:'#888888';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const CATS=['上装','外套','下装','鞋','配饰','套装/其他'];
+const OCC=['上班通勤','商务正式','约会','朋友聚会','休闲周末','运动户外','出差旅行','见家长'];
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let people=[],items=[],looks=[],active=ls.get('active'),occ='上班通勤',catF='全部',lookF='all',sel=new Set(),focus=[],lastResult=null,editing=null;
+
+/* ---------- storage (IndexedDB) ---------- */
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('ai-stylist',1);r.onupgradeneeded=()=>{for(const s of ['people','items','looks'])r.result.createObjectStore(s,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(store,mode,fn)=>{const d=await dbp;return new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
+const all=s=>tx(s,'readonly',st=>st.getAll());
+const put=(s,v)=>tx(s,'readwrite',st=>st.put(v));
+const del=(s,id)=>tx(s,'readwrite',st=>st.delete(id));
+async function load(){[people,items,looks]=await Promise.all(['people','items','looks'].map(all));people.sort((a,b)=>a.createdAt-b.createdAt);items.sort((a,b)=>b.createdAt-a.createdAt);looks.sort((a,b)=>b.createdAt-a.createdAt)}
+
+/* ---------- images ---------- */
+const urls=new WeakMap();
+const src=b=>{if(!b)return '';if(typeof b==='string')return b;let u=urls.get(b);if(!u){u=URL.createObjectURL(b);urls.set(b,u)}return u};
+function loadImg(b){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('图片无法读取，换一张JPG试试'));i.src=URL.createObjectURL(b)})}
+function toJpeg(s,w,h,max){const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(s,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
+async function shrink(f,max){const i=await loadImg(f);return toJpeg(i,i.naturalWidth,i.naturalHeight,max)}
+const wait=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('视频读取超时')),ms))]);
+async function frames(f,n){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);
+ await wait(new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(new Error('视频无法读取'))}),15000);
+ const d=isFinite(v.duration)&&v.duration>0?v.duration:2,out=[];
+ for(let k=1;k<=n;k++){v.currentTime=d*k/(n+1);await wait(new Promise(r=>v.onseeked=r),8000);out.push(await toJpeg(v,v.videoWidth,v.videoHeight,1280))}return out}
+const dataUrl=b=>new Promise((res,rej)=>{if(typeof b==='string')return res(b);const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function fromDataUrl(s){return (await fetch(s)).blob()}
+
+/* ---------- api ---------- */
+async function api(name,body){
+ const code=ls.get('code');if(!code){location.hash='settings';throw new Error('先在“设置”里填访问密码')}
+ const r=await fetch('/api/'+name,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...body,code})});
+ const j=await r.json().catch(()=>({error:'服务器返回异常（可能正在启动，等一分钟再试）'}));
+ if(!r.ok)throw new Error(j.error||('出错了 '+r.status));return j}
+function status(el,t,cls){const s=$(el);s.className='status'+(cls?' '+cls:'');s.textContent=t||''}
+
+/* ---------- routing ---------- */
+const views=['people','advise','closet','looks','settings'];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'people';for(const x of views){$('#v-'+x).hidden=x!==v;$('#t-'+x).setAttribute('aria-current',x===v?'page':'false')}$('#selBar').hidden=v!=='closet'||!sel.size;scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- people ---------- */
+const cur=()=>people.find(p=>p.id===active)||null;
+const pname=p=>(p&&p.name)||'未命名';
+const mainPhoto=p=>p&&p.photos&&(p.photos.find(x=>x.id===p.main)||p.photos[0]);
+function setActive(id){active=id;ls.set('active',id||'');fillForm();renderAll()}
+function fillForm(){const p=cur(),i=(p&&p.info)||{};$('#pname').value=p?pname(p):(people.length?'':'我');for(const k of ['h','w','age','job','pref'])$('#'+k).value=i[k]||'';$('#budget').value=i.budget||'不限';status('#pStatus','')}
+function renderPeopleBars(){
+ $('#pplBar').innerHTML=people.map(p=>`<button class="chip" data-p="${esc(p.id)}" aria-pressed="${p.id===active}">${esc(pname(p))}</button>`).join('')+`<button class="chip add" data-p="" aria-pressed="${!cur()}">+ 新增人物</button>`;
+ for(const el of $$('.ppl'))el.innerHTML=people.length?people.map(p=>`<button class="chip" data-p="${esc(p.id)}" aria-pressed="${p.id===active}">${esc(pname(p))}</button>`).join(''):'<span class="mute">还没有人物，<a href="#people">先建一个档案</a>。</span>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#pplBar [data-p], .ppl [data-p]');if(b){sel.clear();setActive(b.dataset.p)}});
+function info(){return{h:$('#h').value,w:$('#w').value,age:$('#age').value,budget:$('#budget').value,job:$('#job').value.trim(),pref:$('#pref').value.trim()}}
+function infoText(i){i=i||{};return [i.h&&`身高${i.h}cm`,i.w&&`体重${i.w}kg`,i.age&&`年龄${i.age}`,i.budget&&`单件预算${i.budget}`,i.job&&`日常：${i.job}`,i.pref&&`偏好：${i.pref}`].filter(Boolean).join('；')}
+async function savePerson(extra){
+ const name=$('#pname').value.trim();if(!name)throw new Error('先填一个称呼');
+ let p=cur();if(!p){p={id:uid(),photos:[],createdAt:Date.now()};people.push(p)}
+ Object.assign(p,{name,info:info(),updatedAt:Date.now()},extra||{});await put('people',p);active=p.id;ls.set('active',p.id);return p}
+$('#saveInfo').addEventListener('click',async()=>{try{await savePerson();status('#pStatus','已保存');renderAll()}catch(e){status('#pStatus',e.message,'err')}});
+$('#photoFiles').addEventListener('change',async e=>{
+ status('#pStatus','正在读取照片…','spin');
+ try{const add=[];for(const f of [...e.target.files].slice(0,8)){if(f.type.startsWith('video/'))add.push(...await frames(f,4));else add.push(await shrink(f,1280))}
+  const p=await savePerson();p.photos=[...(p.photos||[]),...add.map(b=>({id:uid(),blob:b}))].slice(-12);if(!p.main&&p.photos[0])p.main=p.photos[0].id;await put('people',p);
+  status('#pStatus',`已加入 ${add.length} 张照片`);renderAll()}catch(err){status('#pStatus',err.message,'err')}
+ e.target.value=''});
+$('#photos').addEventListener('click',async e=>{const b=e.target.closest('[data-m],[data-x]');if(!b)return;const p=cur();if(!p)return;
+ if(b.dataset.m)p.main=b.dataset.m;else{p.photos=p.photos.filter(x=>x.id!==b.dataset.x);if(p.main===b.dataset.x)p.main=p.photos[0]&&p.photos[0].id}
+ await put('people',p);renderPerson()});
+$('#analyzeBtn').addEventListener('click',async()=>{
+ const p0=cur();if(!p0||!(p0.photos||[]).length){status('#pStatus','先加几张照片。','err');return}
+ $('#analyzeBtn').disabled=true;status('#pStatus','AI 正在看照片，大约半分钟…','spin');
+ try{const p=await savePerson();const photos=await Promise.all(p.photos.slice(-6).map(x=>shrink(x.blob,1024).then(dataUrl)));
+  const a=await api('analyze',{photos,info:infoText(p.info)});p.analysis=a;p.analyzedAt=Date.now();await put('people',p);status('#pStatus','分析完成，已保存。');renderAll()}
+ catch(e){status('#pStatus',e.message,'err')}$('#analyzeBtn').disabled=false});
+const list=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
+const sw=a=>(Array.isArray(a)?a:[]).map(c=>`<span class="sw"><i style="background:${hex(c&&c.hex)}"></i>${esc(c&&c.name)}</span>`).join('');
+function renderPerson(){
+ const p=cur();
+ $('#photos').innerHTML=(p&&p.photos||[]).map(x=>`<div class="ph ${p.main===x.id?'main':''}"><img src="${src(x.blob)}" alt="照片" data-big="1">${p.main===x.id?'<span>★主照片</span>':''}<div>${p.main===x.id?'':`<button class="ghost" data-m="${x.id}">设为主</button>`}<button class="ghost" data-x="${x.id}">删除</button></div></div>`).join('');
+ const a=p&&p.analysis,v=$('#analysisView');
+ if(!a){v.innerHTML=p?'<div class="note">资料和照片准备好后，点“AI 分析外形”。</div>':'';}
+ else{const b=a.body||{},s=a.skin||{},f=a.face||{},c=a.colors||{},fi=a.fits||{};
+ v.innerHTML=`<div class="card"><h2>${esc(pname(p))}的外形分析</h2><p>${esc(a.summary)}</p>
+ <div class="kv"><div><h3>体型：${esc(b.type)}</h3><p class="mute">${esc(b.proportion)}</p><p>${esc(b.notes)}</p></div>
+ <div><h3>肤色：${esc(s.tone)}，${esc(s.undertone)}</h3><p class="mute">${esc(s.notes)}</p></div>
+ <div><h3>脸型：${esc(f.shape)}</h3><p>${esc(f.notes)}</p>${a.hair?`<p class="mute">发型：${esc(a.hair)}</p>`:''}</div>
+ <div><h3>现在的穿着</h3><p>${esc(a.current)}</p></div></div></div>
+ <div class="card"><h3>最适合的颜色</h3><div>${sw(c.best)}</div><h3 style="margin-top:8px">尽量少穿</h3><div>${sw(c.avoid)}</div></div>
+ <div class="card kv"><div><h3>适合的版型</h3>${list(fi.good)}</div><div><h3>要避开的</h3>${list(fi.avoid)}</div></div>
+ <div class="card"><h3>推荐风格</h3>${(a.styles||[]).map(x=>`<p><b>${esc(x.name)}</b>：${esc(x.why)}</p>`).join('')}<h3>马上可以改的</h3>${list(a.tips)}</div>
+ <div class="card"><h3>补充或纠正</h3><p class="mute">AI看错了，或者有它不知道的情况，写在这里，之后的搭配都会参考。</p>
+ <textarea id="pnotes">${esc(p.notes)}</textarea><div class="acts"><button class="small" id="pnSave">保存补充</button><a href="#advise">去给${esc(pname(p))}搭配 →</a><button class="small danger" id="pDel" style="margin-left:auto">删除这个人</button></div></div>`;
+ $('#pnSave').onclick=async()=>{p.notes=$('#pnotes').value.trim();await put('people',p);$('#pnSave').textContent='已保存'};
+ let arm=false;$('#pDel').onclick=async e=>{if(!arm){arm=true;e.target.textContent='再点一次确认删除';setTimeout(()=>{arm=false;e.target.textContent='删除这个人'},3000);return}
+  await del('people',p.id);people=people.filter(x=>x!==p);setActive(people[0]?people[0].id:'')}}
+ const mine=looks.filter(l=>p&&l.personId===p.id);
+ $('#personLooks').innerHTML=mine.length?`<h2>${esc(pname(p))}的穿搭和效果图</h2>`+mine.slice(0,6).map(lookHtml).join('')+(mine.length>6?`<a href="#looks">查看全部 ${mine.length} 套 →</a>`:''):'';
+}
+
+/* ---------- closet ---------- */
+const visItems=()=>items.filter(i=>!i.who||i.who===active);
+$('#addBtn').addEventListener('click',async()=>{
+ const fs=[...$('#clothFiles').files];if(!fs.length){status('#cStatus','先选择衣服照片。','err');return}
+ $('#addBtn').disabled=true;let ok=0;
+ for(let k=0;k<fs.length;k++){status('#cStatus',`正在识别第 ${k+1}/${fs.length} 件…`,'spin');
+  try{const big=await shrink(fs[k],900),thumb=await shrink(fs[k],512);const t=await api('tag',{photo:await dataUrl(big),cats:CATS.join('/')});
+   const it={...t,id:uid(),category:CATS.includes(t.category)?t.category:'套装/其他',thumb,who:active||'',notes:'',createdAt:Date.now()};await put('items',it);items.unshift(it);ok++;renderCloset()}
+  catch(e){status('#cStatus',`第 ${k+1} 件失败：${e.message}`,'err');await new Promise(r=>setTimeout(r,1500))}}
+ $('#addBtn').disabled=false;$('#clothFiles').value='';status('#cStatus',`已加入 ${ok} 件。`)});
+function renderCloset(){
+ const vis=visItems(),counts={};for(const it of vis)counts[it.category]=(counts[it.category]||0)+1;if(catF!=='全部'&&!counts[catF])catF='全部';
+ $('#cats').innerHTML=['全部',...CATS.filter(c=>counts[c])].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===catF}">${c} ${c==='全部'?vis.length:counts[c]}</button>`).join('');
+ $('#closetGrid').innerHTML=vis.filter(i=>catF==='全部'||i.category===catF).map(i=>`<div class="item ${sel.has(i.id)?'sel':''}"><img src="${src(i.thumb)}" alt="${esc(i.name)}" data-s="${i.id}"><div><b>${esc(i.name)}</b><span class="mute">${esc(i.category)} · ${esc(i.style)}${i.who?'':' · 共用'}</span></div><button class="ghost small" data-e="${i.id}">编辑</button></div>`).join('');
+ $('#closetEmpty').hidden=vis.length>0;
+ $('#selN').textContent=`已选 ${sel.size} 件`;$('#selBar').hidden=location.hash!=='#closet'||!sel.size}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){catF=b.dataset.c;renderCloset()}});
+$('#closetGrid').addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){sel.has(s.dataset.s)?sel.delete(s.dataset.s):sel.add(s.dataset.s);renderCloset();return}
+ const b=e.target.closest('[data-e]');if(!b)return;editing=items.find(i=>i.id===b.dataset.e);if(!editing)return;
+ $('#e-cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');$('#e-who').innerHTML='<option value="">共用（所有人）</option>'+people.map(p=>`<option value="${esc(p.id)}">${esc(pname(p))}</option>`).join('');
+ $('#e-name').value=editing.name||'';$('#e-cat').value=editing.category;$('#e-color').value=editing.color||'';$('#e-notes').value=editing.notes||'';$('#e-who').value=editing.who||'';$('#dlg').showModal()});
+$('#e-cancel').onclick=()=>$('#dlg').close();
+$('#e-save').onclick=async()=>{Object.assign(editing,{name:$('#e-name').value.trim(),category:$('#e-cat').value,color:$('#e-color').value.trim(),notes:$('#e-notes').value.trim(),who:$('#e-who').value});await put('items',editing);$('#dlg').close();renderCloset()};
+let delArm=false;$('#e-del').onclick=async()=>{if(!delArm){delArm=true;$('#e-del').textContent='再点一次确认';setTimeout(()=>{delArm=false;$('#e-del').textContent='删除'},3000);return}
+ delArm=false;$('#e-del').textContent='删除';await del('items',editing.id);items=items.filter(i=>i!==editing);sel.delete(editing.id);$('#dlg').close();renderCloset()};
+$('#selClear').onclick=()=>{sel.clear();renderCloset()};
+$('#selAdvise').onclick=()=>{focus=[...sel];sel.clear();renderCloset();location.hash='advise';renderFocus();runAdvise()};
+$('#selTry').onclick=async()=>{const chosen=[...sel].map(id=>items.find(i=>i.id===id)).filter(Boolean);
+ const o={title:'自选搭配：'+chosen.map(i=>i.name).join(' + '),items:chosen.map(i=>({id:i.id,name:i.name,role:i.category})),why:'从衣橱里自己挑的组合。',visual:chosen.map(i=>`${i.name}（${i.color||''} ${i.material||''} ${i.fit||''}）`).join('; ')};
+ sel.clear();renderCloset();const l=await saveLook(o,{occ:'自选',temp:'',wx:''});location.hash='looks';tryOn(l.id)};
+
+/* ---------- advise ---------- */
+$('#occ').innerHTML=OCC.map(o=>`<button class="chip" data-o="${o}" aria-pressed="${o===occ}">${o}</button>`).join('');
+$('#occ').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;occ=b.dataset.o;for(const c of $('#occ').children)c.setAttribute('aria-pressed',c.dataset.o===occ)});
+function renderFocus(){const f=focus.map(id=>items.find(i=>i.id===id)).filter(Boolean);$('#focusBox').hidden=!f.length;$('#focusChips').innerHTML=f.map(i=>`<span class="chip">${esc(i.name)}</span>`).join('')+(f.length?'<button class="chip add" id="fClear">清除</button>':'')}
+$('#focusChips').addEventListener('click',e=>{if(e.target.id==='fClear'){focus=[];renderFocus()}});
+const wardText=list=>list.map(i=>`- id:${i.id} | ${i.name} | ${i.category} | 颜色:${i.color} | ${i.pattern||''} | ${i.material||''} | ${i.fit||''} | 风格:${i.style} | 季节:${i.season} | 保暖${i.warmth} | 正式${i.formality}${i.notes?' | 备注:'+i.notes:''}`).join('\n');
+function profText(p){const a=p&&p.analysis;if(!a)return p?`称呼：${pname(p)}；资料：${infoText(p.info)}`:'';
+ return `称呼：${pname(p)}；性别：${a.gender||'未知'}\n总结：${a.summary}\n体型：${a.body&&a.body.type}；${a.body&&a.body.notes}\n肤色：${a.skin&&a.skin.tone}，${a.skin&&a.skin.undertone}\n脸型：${a.face&&a.face.shape}\n适合颜色：${(a.colors&&a.colors.best||[]).map(c=>c.name).join('、')}\n避开颜色：${(a.colors&&a.colors.avoid||[]).map(c=>c.name).join('、')}\n适合版型：${(a.fits&&a.fits.good||[]).join('、')}\n避开版型：${(a.fits&&a.fits.avoid||[]).join('、')}\n推荐风格：${(a.styles||[]).map(s=>s.name).join('、')}\n资料：${infoText(p.info)}${p.notes?'\n本人补充（优先）：'+p.notes:''}`}
+async function runAdvise(){
+ const p=cur(),vis=visItems(),mode=$('#mode').value;
+ if(mode==='mine'&&vis.length<2&&!focus.length){status('#aStatus','衣橱里衣服太少，先去“衣橱”加几件，或把搭配范围改成“不限”。','err');return}
+ $('#adviseBtn').disabled=true;status('#aStatus',`正在为${p?pname(p):'你'}搭配，大约20秒…`,'spin');
+ const ctx={occ,temp:$('#temp').value,wx:$('#wx').value,want:$('#want').value.trim(),mode};
+ const f=focus.map(id=>items.find(i=>i.id===id)).filter(Boolean);
+ try{const r=await api('advise',{...ctx,profile:profText(p),wardrobe:wardText(vis),focus:f.length?wardText(f):''});lastResult={...r,ctx,personId:p?p.id:'',saved:{}};renderResults();status('#aStatus','')}
+ catch(e){status('#aStatus',e.message,'err')}$('#adviseBtn').disabled=false}
+$('#adviseBtn').onclick=runAdvise;
+function pieces(o){return `<div class="pieces">${(o.items||[]).map(x=>{const it=x&&x.id&&items.find(i=>i.id===x.id);return it?`<div class="piece"><img src="${src(it.thumb)}" alt="${esc(it.name)}"><p>${esc(it.name)}</p></div>`:`<div class="piece"><div class="ph2">${esc(x&&x.name)}</div><p>${esc(x&&x.role)}${x&&x.buy?'<span class="tag">建议购入</span>':''}</p></div>`}).join('')}</div>`}
+function renderResults(){const r=lastResult;if(!r){$('#results').innerHTML='';return}const p=people.find(x=>x.id===r.personId);
+ $('#results').innerHTML=`<h2>${p?esc(pname(p))+' · ':''}${esc(r.ctx.occ)} · ${esc(r.ctx.temp)}°C ${esc(r.ctx.wx)}</h2>`+(r.outfits||[]).map((o,i)=>{const lid=r.saved[i];
+  return `<div class="card"><h3>${esc(o.title)}</h3>${pieces(o)}<p>${esc(o.why)}</p>${o.tip?`<p class="mute">小技巧：${esc(o.tip)}</p>`:''}<div class="acts">${lid?`<a href="#looks">已存到效果图页 →</a>`:`<button class="small ghost" data-sv="${i}">收藏</button><button class="small warm" data-tr="${i}">生成效果图</button>`}</div></div>`}).join('')+
+  ((r.missing||[]).length?`<div class="card"><h3>衣橱里缺这些</h3>${r.missing.map(m=>`<p><b>${esc(m.name)}</b>（${esc(m.price)}）：${esc(m.why)}</p>`).join('')}</div>`:'')}
+$('#results').addEventListener('click',async e=>{const b=e.target.closest('[data-sv],[data-tr]');if(!b||!lastResult)return;const i=+(b.dataset.sv??b.dataset.tr);
+ const l=await saveLook(lastResult.outfits[i],lastResult.ctx,lastResult.personId);lastResult.saved[i]=l.id;renderResults();if(b.dataset.tr!=null){location.hash='looks';tryOn(l.id)}});
+
+/* ---------- looks ---------- */
+async function saveLook(o,ctx,personId){const l={id:uid(),personId:personId??active??'',outfit:o,ctx,images:[],createdAt:Date.now()};await put('looks',l);looks.unshift(l);renderAll();return l}
+function lookHtml(l){const o=l.outfit||{},p=people.find(x=>x.id===l.personId);
+ return `<div class="card look" data-look="${l.id}"><h3>${esc(o.title)}</h3><p class="mute">${p?esc(pname(p))+' · ':''}${esc(l.ctx&&l.ctx.occ)}${l.ctx&&l.ctx.temp?' · '+esc(l.ctx.temp)+'°C':''} · ${new Date(l.createdAt).toLocaleDateString('zh-CN')}</p>
+ ${(l.images||[]).length?`<div class="shots">${l.images.map(b=>`<img src="${src(b)}" alt="效果图" data-big="1">`).join('')}</div>`:''}
+ ${pieces(o)}<p>${esc(o.why)}</p><div class="acts"><button class="small warm" data-try="${l.id}" ${busy.has(l.id)?'disabled':''}>${(l.images||[]).length?'再生成一张':'生成效果图'}</button><button class="small danger" data-dl="${l.id}">删除</button></div><div class="status ${(lstat[l.id]||[])[1]||''}">${esc((lstat[l.id]||[])[0]||'')}</div></div>`}
+function renderLooks(){
+ $('#lookFilter').innerHTML=[['all','全部'],...people.map(p=>[p.id,pname(p)])].map(([id,n])=>`<button class="chip" data-f="${esc(id)}" aria-pressed="${id===lookF}">${esc(n)}</button>`).join('');
+ const show=looks.filter(l=>lookF==='all'||l.personId===lookF);$('#lookList').innerHTML=show.map(lookHtml).join('');$('#looksEmpty').hidden=show.length>0}
+$('#lookFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){lookF=b.dataset.f;renderLooks()}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-try]');if(t){tryOn(t.dataset.try);return}
+ const d=e.target.closest('[data-dl]');if(d){if(d.dataset.arm){await del('looks',d.dataset.dl);looks=looks.filter(l=>l.id!==d.dataset.dl);renderAll()}else{d.dataset.arm=1;d.textContent='再点一次确认';setTimeout(()=>{if(d.isConnected){delete d.dataset.arm;d.textContent='删除'}},3000)}return}
+ const g=e.target.closest('[data-big]');if(g){const o=document.createElement('div');o.className='big';o.innerHTML=`<img src="${g.src}" alt="大图">`;o.onclick=()=>o.remove();document.body.append(o)}});
+const busy=new Set(),lstat={};
+async function tryOn(id){
+ const l=looks.find(x=>x.id===id);if(!l||busy.has(id))return;
+ const say=(t,c)=>{lstat[id]=[t,c||''];renderLooks();renderPerson()};
+ const p=people.find(x=>x.id===l.personId)||cur(),ph=mainPhoto(p);
+ if(!ph){say('这个人还没有照片，先去“人物档案”加一张正面全身照。','err');return}
+ busy.add(id);say('正在生成效果图，大约30秒…','spin');document.querySelector('#v-looks [data-look="'+id+'"]')?.scrollIntoView({block:'start'});
+ try{const o=l.outfit||{};const refs=await Promise.all((o.items||[]).map(x=>x&&x.id&&items.find(i=>i.id===x.id)).filter(Boolean).slice(0,4).map(i=>dataUrl(i.thumb)));
+  const outfit=(o.visual?o.visual+'\n':'')+'Items: '+(o.items||[]).map(x=>x&&x.name).filter(Boolean).join(', ');
+  const r=await api('tryon',{photo:await dataUrl(await shrink(ph.blob,1280)),outfit,refs});
+  l.images=[await fromDataUrl(r.image),...(l.images||[])].slice(0,6);await put('looks',l);busy.delete(id);say('好了，点图片看大图，长按保存。')}
+ catch(e){busy.delete(id);say(e.message,'err')}}
+
+/* ---------- settings / backup ---------- */
 $('#code').value=ls.get('code')||'';
-let photo=null,refs=[];
-function shrink(file,max){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.88))};i.onerror=()=>rej(new Error('图片无法读取'));i.src=URL.createObjectURL(file)})}
-function show(el,list){el.textContent='';for(const u of list){const i=document.createElement('img');i.src=u;i.alt='';el.append(i)}}
-function loadPhoto(){photo=ls.get('photo:'+$('#who').value.trim());show($('#photoPrev'),photo?[photo]:[])}
-loadPhoto();
-$('#who').addEventListener('change',()=>{ls.set('who',$('#who').value.trim());loadPhoto()});
-$('#photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;photo=await shrink(f,1280);show($('#photoPrev'),[photo]);if(!ls.set('photo:'+$('#who').value.trim(),photo))$('#st').textContent='手机存储空间不够，照片这次能用但不会保存。'});
-$('#refs').addEventListener('change',async e=>{refs=[];for(const f of [...e.target.files].slice(0,4))refs.push(await shrink(f,900));show($('#refPrev'),refs)});
-$('#go').addEventListener('click',async()=>{
- const st=$('#st');st.className='mute';
- if(!photo){st.textContent='先选一张你的照片。';st.className='err';return}
- if(!$('#outfit').value.trim()){st.textContent='写一下要试的搭配。';st.className='err';return}
- ls.set('code',$('#code').value);
- $('#go').disabled=true;st.textContent='正在生成，大约20到40秒…';
- try{
-  const r=await fetch('/api/tryon',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('#code').value,photo,outfit:$('#outfit').value,refs})});
-  const j=await r.json().catch(()=>({error:'服务器返回异常'}));
-  if(!r.ok||!j.image)throw new Error(j.error||('出错了 '+r.status));
-  const fig=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption');
-  im.src=j.image;im.alt='试穿效果图';cap.textContent=$('#outfit').value.slice(0,60);fig.append(im,cap);$('#out').prepend(fig);
-  st.textContent='好了。不满意可以再点一次，每次结果会不一样。';
- }catch(e){st.textContent=e.message;st.className='err'}
- $('#go').disabled=false});
+$('#saveCode').onclick=()=>{ls.set('code',$('#code').value.trim());$('#codeS').textContent='已保存';$('#sysnote').hidden=true};
+$('#exportBtn').onclick=async()=>{status('#bStatus','正在打包…','spin');
+ const ser=async v=>v instanceof Blob?{__blob:await dataUrl(v)}:Array.isArray(v)?Promise.all(v.map(ser)):v&&typeof v==='object'?Object.fromEntries(await Promise.all(Object.entries(v).map(async([k,x])=>[k,await ser(x)]))):v;
+ const data=await ser({version:1,people,items,looks});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ const d=new Date();a.download=`穿搭备份-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;a.click();status('#bStatus','已导出')};
+$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;status('#bStatus','正在导入…','spin');
+ try{const de=async v=>v&&v.__blob?fromDataUrl(v.__blob):Array.isArray(v)?Promise.all(v.map(de)):v&&typeof v==='object'?Object.fromEntries(await Promise.all(Object.entries(v).map(async([k,x])=>[k,await de(x)]))):v;
+  const d=await de(JSON.parse(await f.text()));let n=0;for(const s of ['people','items','looks'])for(const r of d[s]||[]){await put(s,r);n++}
+  await load();renderAll();status('#bStatus',`已导入 ${n} 条记录`)}catch(err){status('#bStatus','导入失败：'+err.message,'err')}e.target.value=''};
+
+function renderAll(){renderPeopleBars();renderPerson();renderCloset();renderFocus();renderResults();renderLooks()}
+(async()=>{route();try{await load()}catch(e){$('#sysnote').hidden=false;$('#sysnote').textContent='浏览器存储不可用（可能是无痕模式），数据无法保存。'}
+ if(!cur()&&people.length)active=people[0].id;fillForm();renderAll();
+ if(!ls.get('code')){$('#sysnote').hidden=false;$('#sysnote').textContent='第一次使用：先到“设置”里填访问密码。'}
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})();
 }
 </script>
 </body>
