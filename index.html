@@ -69,7 +69,7 @@ button:disabled{opacity:.5;cursor:wait}
 .sw{display:inline-flex;align-items:center;gap:6px;margin:0 10px 6px 0;font-size:14px}
 .sw i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:inline-block}
 ul{padding-left:20px;margin:6px 0}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
 .kv>div{background:var(--soft);border-radius:12px;padding:12px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;align-items:center;justify-content:center;z-index:5}
@@ -116,7 +116,7 @@ dialog::backdrop{background:#0008}
 </div>
 <label for="job">职业/日常场景</label><input id="job" placeholder="比如：互联网公司，平时通勤，周末爬山">
 <label for="pref">喜欢或讨厌的</label><input id="pref" placeholder="比如：不穿紧身，喜欢简单">
-<div class="acts"><button class="ghost" id="saveInfo">保存资料</button><button class="warm" id="analyzeBtn">AI 分析外形</button></div>
+<div class="acts"><button class="ghost" id="saveInfo">保存资料</button><button class="warm" id="analyzeBtn">AI 形象诊断</button></div>
 <div class="status" id="pStatus"></div>
 </div>
 <div id="analysisView"></div>
@@ -274,7 +274,7 @@ $('#photos').addEventListener('click',async e=>{const b=e.target.closest('[data-
  await put('people',p);renderPerson()});
 $('#analyzeBtn').addEventListener('click',async()=>{
  const p0=cur();if(!p0||!(p0.photos||[]).length){status('#pStatus','先加几张照片。','err');return}
- $('#analyzeBtn').disabled=true;status('#pStatus','AI 正在看照片，大约半分钟…','spin');
+ $('#analyzeBtn').disabled=true;status('#pStatus','三位顾问正在细看照片，大约一分钟…','spin');
  try{const p=await savePerson();const photos=await Promise.all(p.photos.slice(-6).map(x=>shrink(x.blob,1024).then(dataUrl)));
   const a=await api('analyze',{photos,info:infoText(p.info)});p.analysis=a;p.analyzedAt=Date.now();await put('people',p);status('#pStatus','分析完成，已保存。');renderAll()}
  catch(e){status('#pStatus',e.message,'err')}$('#analyzeBtn').disabled=false});
@@ -284,16 +284,26 @@ function renderPerson(){
  const p=cur();
  $('#photos').innerHTML=(p&&p.photos||[]).map(x=>`<div class="ph ${p.main===x.id?'main':''}"><img src="${src(x.blob)}" alt="照片" data-big="1">${p.main===x.id?'<span>★主照片</span>':''}<div>${p.main===x.id?'':`<button class="ghost" data-m="${x.id}">设为主</button>`}<button class="ghost" data-x="${x.id}">删除</button></div></div>`).join('');
  const a=p&&p.analysis,v=$('#analysisView');
- if(!a){v.innerHTML=p?'<div class="note">资料和照片准备好后，点“AI 分析外形”。</div>':'';}
- else{const b=a.body||{},s=a.skin||{},f=a.face||{},c=a.colors||{},fi=a.fits||{};
- v.innerHTML=`<div class="card"><h2>${esc(pname(p))}的外形分析</h2><p>${esc(a.summary)}</p>
- <div class="kv"><div><h3>体型：${esc(b.type)}</h3><p class="mute">${esc(b.proportion)}</p><p>${esc(b.notes)}</p></div>
- <div><h3>肤色：${esc(s.tone)}，${esc(s.undertone)}</h3><p class="mute">${esc(s.notes)}</p></div>
- <div><h3>脸型：${esc(f.shape)}</h3><p>${esc(f.notes)}</p>${a.hair?`<p class="mute">发型：${esc(a.hair)}</p>`:''}</div>
- <div><h3>现在的穿着</h3><p>${esc(a.current)}</p></div></div></div>
- <div class="card"><h3>最适合的颜色</h3><div>${sw(c.best)}</div><h3 style="margin-top:8px">尽量少穿</h3><div>${sw(c.avoid)}</div></div>
- <div class="card kv"><div><h3>适合的版型</h3>${list(fi.good)}</div><div><h3>要避开的</h3>${list(fi.avoid)}</div></div>
- <div class="card"><h3>推荐风格</h3>${(a.styles||[]).map(x=>`<p><b>${esc(x.name)}</b>：${esc(x.why)}</p>`).join('')}<h3>马上可以改的</h3>${list(a.tips)}</div>
+ if(!a){v.innerHTML=p?'<div class="note">资料和照片准备好后，点“AI 形象诊断”。照片越多越准：正面全身、侧面全身、背面、脸部素颜近照（自然光）。</div>':'';}
+ else{const g=(o,k)=>o&&o[k]?esc(o[k]):'',m=a.measure||{},c=a.color||{},f=a.face||{},d=a.design||{};
+ const kv=(t,arr)=>`<div class="card"><h3>${t}</h3><div class="kv">${arr.filter(x=>x[1]).map(([k,x])=>`<div><b>${k}</b><p style="margin:4px 0 0">${x}</p></div>`).join('')}</div></div>`;
+ const old=a.body&&!a.measure;
+ v.innerHTML=`<div class="card"><h2>${esc(pname(p))}的形象诊断</h2><p>${esc(a.summary)}</p>${a.photo?`<p class="mute">照片质量 ${esc(a.photo.score)}/5：${esc(a.photo.issues)} ${a.photo.tips?'建议：'+esc(a.photo.tips):''}</p>`:''}${old?'<p class="note">这是旧版简要分析，重新点“AI 形象诊断”可得到完整诊断。</p>':''}</div>`+
+ kv('身材比例',[['身高',g(m,'height')],['头身比',g(m,'headBody')],['肩部',g(m,'shoulder')],['上下身比例',g(m,'ratio')],['颈部',g(m,'neck')],['手臂',g(m,'arms')],['腿部',g(m,'legs')],['躯干',g(m,'torso')],['体态',g(m,'posture')]])+
+ kv('体型与风格诊断',[['体型：'+g(a.shape,'type'),g(a.shape,'notes')],['骨架：'+g(a.bone,'type'),g(a.bone,'why')],['量感：'+g(a.volume,'level'),g(a.volume,'why')],['曲直：'+g(a.line,'type'),g(a.line,'why')],['动静：'+g(a.vibe,'type'),g(a.vibe,'why')],['风格类型：'+g(a.styleType,'name'),g(a.styleType,'why')],['体型(旧)',old?esc((a.body||{}).type)+' '+esc((a.body||{}).notes):'']])+
+ `<div class="card"><h3>色彩诊断：${g(c,'season')||esc((a.skin||{}).undertone)}</h3>
+ <div class="kv">${[['冷暖',g(c,'undertone')],['明度',g(c,'value')],['彩度',g(c,'chroma')],['对比度',g(c,'contrast')],['肤色',g(c,'skin')],['皮肤质感',g(c,'texture')],['发色/眼睛',[g(c,'hair'),g(c,'eyes')].filter(Boolean).join('；')],['金属色',g(c,'metal')]].filter(x=>x[1]).map(([k,x])=>`<div><b>${k}</b><p style="margin:4px 0 0">${x}</p></div>`).join('')}</div>
+ ${c.why?`<p class="mute">${esc(c.why)}</p>`:''}
+ <h3 style="margin-top:10px">最适合的颜色</h3><div>${sw(c.best||(a.colors||{}).best)}</div>
+ ${c.neutrals?`<h3 style="margin-top:8px">基础色（衣橱主力）</h3><div>${sw(c.neutrals)}</div>`:''}
+ <h3 style="margin-top:8px">尽量避开</h3><div>${(c.avoid||(a.colors||{}).avoid||[]).map(x=>`<span class="sw"><i style="background:${hex(x.hex)}"></i>${esc(x.name)}${x.why?'<span class="mute">（'+esc(x.why)+'）</span>':''}</span>`).join('')}</div>
+ ${list(c.combos)?'<h3 style="margin-top:8px">配色公式</h3>'+list(c.combos):''}</div>`+
+ kv('脸部与发型',[['脸型：'+g(f,'shape'),g(f,'features')],['领型',g(f,'collar')],['眼镜',g(f,'glasses')],['发型',g(f,'hair')||esc(a.hair)],['胡须',g(f,'beard')]])+
+ kv('设计师的版型建议',[['上装',g(d,'tops')],['下装',g(d,'bottoms')],['外套',g(d,'outer')],['鞋',g(d,'shoes')],['面料',g(d,'fabric')],['图案',g(d,'pattern')],['配饰',g(d,'accessories')],['比例技巧',g(d,'lengths')],['适合的版型(旧)',old?list((a.fits||{}).good):'']])+
+ `<div class="card kv"><div><h3>一定要做</h3>${list(a.dos)}</div><div><h3>一定避免</h3>${list(a.donts||(a.fits||{}).avoid)}</div></div>
+ <div class="card"><h3>推荐风格</h3>${(a.styles||[]).map(x=>`<p><b>${esc(x.name)}</b>：${esc(x.why)}${(x.items||[]).length?'<br><span class="mute">代表单品：'+x.items.map(esc).join('、')+'</span>':''}</p>`).join('')}</div>
+ ${(a.capsule||[]).length?`<div class="card"><h3>胶囊衣橱：先备齐这${a.capsule.length}件</h3><ul>${a.capsule.map(x=>`<li><b>${esc(x.item)}</b>：${esc(x.why)}</li>`).join('')}</ul></div>`:''}
+ <div class="card"><h3>马上可以改的</h3>${list(a.tips)}</div>
  <div class="card"><h3>补充或纠正</h3><p class="mute">AI看错了，或者有它不知道的情况，写在这里，之后的搭配都会参考。</p>
  <textarea id="pnotes">${esc(p.notes)}</textarea><div class="acts"><button class="small" id="pnSave">保存补充</button><a href="#advise">去给${esc(pname(p))}搭配 →</a><button class="small danger" id="pDel" style="margin-left:auto">删除这个人</button></div></div>`;
  $('#pnSave').onclick=async()=>{p.notes=$('#pnotes').value.trim();await put('people',p);$('#pnSave').textContent='已保存'};
@@ -341,7 +351,13 @@ function renderFocus(){const f=focus.map(id=>items.find(i=>i.id===id)).filter(Bo
 $('#focusChips').addEventListener('click',e=>{if(e.target.id==='fClear'){focus=[];renderFocus()}});
 const wardText=list=>list.map(i=>`- id:${i.id} | ${i.name} | ${i.category} | 颜色:${i.color} | ${i.pattern||''} | ${i.material||''} | ${i.fit||''} | 风格:${i.style} | 季节:${i.season} | 保暖${i.warmth} | 正式${i.formality}${i.notes?' | 备注:'+i.notes:''}`).join('\n');
 function profText(p){const a=p&&p.analysis;if(!a)return p?`称呼：${pname(p)}；资料：${infoText(p.info)}`:'';
- return `称呼：${pname(p)}；性别：${a.gender||'未知'}\n总结：${a.summary}\n体型：${a.body&&a.body.type}；${a.body&&a.body.notes}\n肤色：${a.skin&&a.skin.tone}，${a.skin&&a.skin.undertone}\n脸型：${a.face&&a.face.shape}\n适合颜色：${(a.colors&&a.colors.best||[]).map(c=>c.name).join('、')}\n避开颜色：${(a.colors&&a.colors.avoid||[]).map(c=>c.name).join('、')}\n适合版型：${(a.fits&&a.fits.good||[]).join('、')}\n避开版型：${(a.fits&&a.fits.avoid||[]).join('、')}\n推荐风格：${(a.styles||[]).map(s=>s.name).join('、')}\n资料：${infoText(p.info)}${p.notes?'\n本人补充（优先）：'+p.notes:''}`}
+ const c=a.color||{},m=a.measure||{},d=a.design||{},f=a.face||{},n=x=>(x||[]).map(y=>y.name).join('、'),j=o=>o?Object.values(o).filter(x=>typeof x==='string').join('；'):'';
+ return [`称呼：${pname(p)}；性别：${a.gender||'未知'}`,`诊断结论：${a.summary}`,`比例：${j(m)}`,
+  `体型：${(a.shape||a.body||{}).type||''}；${(a.shape||a.body||{}).notes||''}`,`骨架：${(a.bone||{}).type||''}；量感：${(a.volume||{}).level||''}；曲直：${(a.line||{}).type||''}；动静：${(a.vibe||{}).type||''}；风格类型：${(a.styleType||{}).name||''}`,
+  `色彩季型：${c.season||''}，${c.undertone||(a.skin||{}).undertone||''}，明度${c.value||''}，彩度${c.chroma||''}，对比度${c.contrast||''}；皮肤质感：${c.texture||''}；金属色：${c.metal||''}`,
+  `适合颜色：${n(c.best||(a.colors||{}).best)}；基础色：${n(c.neutrals)}；避开：${n(c.avoid||(a.colors||{}).avoid)}`,c.combos?`配色公式：${c.combos.join('；')}`:'',
+  `领型：${f.collar||''}`,`版型规则：${j(d)}`,a.dos?`必须：${a.dos.join('；')}`:'',`避免：${(a.donts||(a.fits||{}).avoid||[]).join('；')}`,
+  `推荐风格：${(a.styles||[]).map(s=>s.name).join('、')}`,`资料：${infoText(p.info)}`,p.notes?`本人补充（优先于以上）：${p.notes}`:''].filter(Boolean).join('\n')}
 async function runAdvise(){
  const p=cur(),vis=visItems(),mode=$('#mode').value;
  if(mode==='mine'&&vis.length<2&&!focus.length){status('#aStatus','衣橱里衣服太少，先去“衣橱”加几件，或把搭配范围改成“不限”。','err');return}
