@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>试穿效果图</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#121314);--card:light-dark(#fff,#1c1e21);--ink:light-dark(#161616,#ecebe8);--mute:light-dark(#5f5d59,#a3a19c);--line:light-dark(#e2ded6,#2c2e32);--denim:#23406e;--camel:light-dark(#9a5f22,#e0a86c);--soft:light-dark(#ebe6dc,#24262a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+header{background:var(--denim);color:#fff;padding:20px 16px}
+header h1{margin:0;font-size:32px;line-height:1.1}
+header p{margin:4px 0 0;color:#c9d4e8;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 8px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:110px}
+input[type=file]{background:var(--soft);padding:8px}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border-radius:10px;border:0;background:var(--camel);color:#fff;width:100%;margin-top:14px;font-size:18px}
+button:disabled{opacity:.5}
+.mute{color:var(--mute);font-size:14px}
+.err{color:#c0392b}
+.pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pics img{height:110px;border-radius:8px;object-fit:cover}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.result figure{margin:0}.result img{width:100%;border-radius:12px;display:block}
+.result figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+</style>
+</head>
+<body>
+<header><h1>试穿效果图</h1><p>用你的照片，看看这套穿在你身上的样子。</p></header>
+<main>
+<div class="card">
+<h2>1. 你的照片</h2>
+<p class="mute">最好是正面全身、光线均匀、背景简单的照片。会保存在这台手机的浏览器里，下次不用再选。</p>
+<label for="who">称呼</label><input id="who" placeholder="我">
+<input id="photo" type="file" accept="image/*">
+<div class="pics" id="photoPrev"></div>
+</div>
+<div class="card">
+<h2>2. 要试的搭配</h2>
+<p class="mute" id="fromApp"></p>
+<textarea id="outfit" placeholder="比如：藏青色牛津纺衬衫，卡其色直筒休闲裤，白色低帮皮鞋，衬衫塞进裤子"></textarea>
+<label for="refs">衣服照片（可选，最多4张，会尽量还原你自己的衣服）</label>
+<input id="refs" type="file" accept="image/*" multiple>
+<div class="pics" id="refPrev"></div>
+</div>
+<div class="card">
+<label for="code" style="margin-top:0">访问密码</label><input id="code" type="password" autocomplete="current-password">
+<button id="go">生成效果图</button>
+<p class="mute" id="st"></p>
+</div>
+<div class="result" id="out"></div>
+<p class="mute">长按图片可以保存。生成的效果图是AI画的，版型细节仅供参考。</p>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}}};
+const q=new URLSearchParams(location.search);
+const who=q.get('p')||ls.get('who')||'我';
+$('#who').value=who;
+if(q.get('o')){$('#outfit').value=q.get('o');$('#fromApp').textContent='已从穿搭应用带入：'+(q.get('t')||'推荐搭配')+'。可以再改。'}
+$('#code').value=ls.get('code')||'';
+let photo=null,refs=[];
+function shrink(file,max){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.88))};i.onerror=()=>rej(new Error('图片无法读取'));i.src=URL.createObjectURL(file)})}
+function show(el,list){el.textContent='';for(const u of list){const i=document.createElement('img');i.src=u;i.alt='';el.append(i)}}
+function loadPhoto(){photo=ls.get('photo:'+$('#who').value.trim());show($('#photoPrev'),photo?[photo]:[])}
+loadPhoto();
+$('#who').addEventListener('change',()=>{ls.set('who',$('#who').value.trim());loadPhoto()});
+$('#photo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;photo=await shrink(f,1280);show($('#photoPrev'),[photo]);if(!ls.set('photo:'+$('#who').value.trim(),photo))$('#st').textContent='手机存储空间不够，照片这次能用但不会保存。'});
+$('#refs').addEventListener('change',async e=>{refs=[];for(const f of [...e.target.files].slice(0,4))refs.push(await shrink(f,900));show($('#refPrev'),refs)});
+$('#go').addEventListener('click',async()=>{
+ const st=$('#st');st.className='mute';
+ if(!photo){st.textContent='先选一张你的照片。';st.className='err';return}
+ if(!$('#outfit').value.trim()){st.textContent='写一下要试的搭配。';st.className='err';return}
+ ls.set('code',$('#code').value);
+ $('#go').disabled=true;st.textContent='正在生成，大约20到40秒…';
+ try{
+  const r=await fetch('/api/tryon',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('#code').value,photo,outfit:$('#outfit').value,refs})});
+  const j=await r.json().catch(()=>({error:'服务器返回异常'}));
+  if(!r.ok||!j.image)throw new Error(j.error||('出错了 '+r.status));
+  const fig=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption');
+  im.src=j.image;im.alt='试穿效果图';cap.textContent=$('#outfit').value.slice(0,60);fig.append(im,cap);$('#out').prepend(fig);
+  st.textContent='好了。不满意可以再点一次，每次结果会不一样。';
+ }catch(e){st.textContent=e.message;st.className='err'}
+ $('#go').disabled=false});
+}
+</script>
+</body>
+</html>

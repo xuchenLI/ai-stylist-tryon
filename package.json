@@ -1,0 +1,9 @@
+{
+  "name": "ai-stylist-tryon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private try-on image page for the AI stylist app",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}
